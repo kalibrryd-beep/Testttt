@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Интерактивный Тест</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .quiz-container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            max-width: 600px;
+            width: 100%;
+            overflow: hidden;
+            animation: slideIn 0.5s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+
+        .progress-bar {
+            height: 6px;
+            background: rgba(255,255,255,0.3);
+            border-radius: 3px;
+            margin-top: 15px;
+            overflow: hidden;
+        }
+
+        .progress {
+            height: 100%;
+            background: white;
+            border-radius: 3px;
+            transition: width 0.3s ease;
+            width: 0%;
+        }
+
+        .question-container {
+            padding: 40px;
+            display: none;
+        }
+
+        .question-container.active {
+            display: block;
+            animation: fadeIn 0.4s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .question-number {
+            color: #667eea;
+            font-weight: bold;
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 10px;
+        }
+
+        .question {
+            font-size: 22px;
+            color: #333;
+            margin-bottom: 30px;
+            line-height: 1.4;
+        }
+
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .option {
+            background: #f8f9fa;
+            border: 2px solid #e9ecef;
+            border-radius: 12px;
+            padding: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .option:hover {
+            background: #e9ecef;
+            transform: translateX(5px);
+            border-color: #667eea;
+        }
+
+        .option.selected {
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
+        }
+
+        .option-letter {
+            width: 35px;
+            height: 35px;
+            background: white;
+            color: #667eea;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            flex-shrink: 0;
+        }
+
+        .option.selected .option-letter {
+            background: white;
+            color: #667eea;
+        }
+
+        .navigation {
+            padding: 0 40px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 25px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 600;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .btn-secondary {
+            background: #f8f9fa;
+            color: #667eea;
+            border: 2px solid #667eea;
+        }
+
+        .btn-secondary:hover {
+            background: #667eea;
+            color: white;
+        }
+
+        .result-container {
+            display: none;
+            padding: 60px 40px;
+            text-align: center;
+        }
+
+        .result-container.active {
+            display: block;
+            animation: scaleIn 0.5s ease;
+        }
+
+        @keyframes scaleIn {
+            from {
+                transform: scale(0.8);
+                opacity: 0;
+            }
+            to {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+
+        .success-icon {
+            width: 120px;
+            height: 120px;
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 30px;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        .success-icon::after {
+            content: "✓";
+            color: white;
+            font-size: 60px;
+            font-weight: bold;
+        }
+
+        .result-title {
+            font-size: 32px;
+            color: #11998e;
+            margin-bottom: 15px;
+            font-weight: bold;
+        }
+
+        .result-message {
+            font-size: 18px;
+            color: #666;
+            line-height: 1.6;
+            margin-bottom: 30px;
+        }
+
+        .score-display {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+        }
+
+        .score-number {
+            font-size: 48px;
+            font-weight: bold;
+        }
+
+        .confetti {
+            position: fixed;
+            width: 10px;
+            height: 10px;
+            background: #f0f;
+            position: absolute;
+            animation: confetti-fall 3s linear forwards;
+        }
+
+        @keyframes confetti-fall {
+            to {
+                transform: translateY(100vh) rotate(360deg);
+                opacity: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="quiz-container">
+    <div class="header">
+        <h1>🧠 Проверка знаний</h1>
+        <div class="progress-bar">
+            <div class="progress" id="progressBar"></div>
+        </div>
+    </div>
+
+    <!-- Вопрос 1 -->
+    <div class="question-container active" data-question="1">
+        <div class="question-number">Вопрос 1 из 3</div>
+        <div class="question">Какой язык программирования используется для создания интерактивных веб-страниц?</div>
+        <div class="options">
+            <div class="option" onclick="selectOption(this, 1)">
+                <div class="option-letter">A</div>
+                <div>JavaScript</div>
+            </div>
+            <div class="option" onclick="selectOption(this, 1)">
+                <div class="option-letter">B</div>
+                <div>HTML</div>
+            </div>
+            <div class="option" onclick="selectOption(this, 1)">
+                <div class="option-letter">C</div>
+                <div>CSS</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Вопрос 2 -->
+    <div class="question-container" data-question="2">
+        <div class="question-number">Вопрос 2 из 3</div>
+        <div class="question">Что означает аббревиатура CSS?</div>
+        <div class="options">
+            <div class="option" onclick="selectOption(this, 2)">
+                <div class="option-letter">A</div>
+                <div>Computer Style Sheets</div>
+            </div>
+            <div class="option" onclick="selectOption(this, 2)">
+                <div class="option-letter">B</div>
+                <div>Cascading Style Sheets</div>
+            </div>
+            <div class="option" onclick="selectOption(this, 2)">
+                <div class="option-letter">C</div>
+                <div>Creative Style System</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Вопрос 3 -->
+    <div class="question-container" data-question="3">
+        <div class="question-number">Вопрос 3 из 3</div>
+        <div class="question">Какой тег используется для создания гиперссылки в HTML?</div>
+        <div class="options">
+            <div class="option" onclick="selectOption(this, 3)">
+                <div class="option-letter">A</div>
+                <div>&lt;link&gt;</div>
+            </div>
+            <div class="option" onclick="selectOption(this, 3)">
+                <div class="option-letter">B</div>
+                <div>&lt;a&gt;</div>
+            </div>
+            <div class="option" onclick="selectOption(this, 3)">
+                <div class="option-letter">C</div>
+                <div>&lt;href&gt;</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Навигация -->
+    <div class="navigation" id="navigation">
+        <button class="btn btn-secondary" id="prevBtn" onclick="changeQuestion(-1)" style="visibility: hidden;">Назад</button>
+        <button class="btn" id="nextBtn" onclick="changeQuestion(1)" disabled>Далее</button>
+    </div>
+
+    <!-- Результат -->
+    <div class="result-container" id="result">
+        <div class="success-icon"></div>
+        <div class="result-title">Тест успешно пройден!</div>
+        <div class="score-display">
+            <div class="score-number" id="score">3/3</div>
+            <div>правильных ответов</div>
+        </div>
+        <div class="result-message">
+            Поздравляем! Вы успешно завершили тест и показали отличные результаты.
+        </div>
+        <button class="btn" onclick="restartQuiz()">Пройти ещё раз</button>
+    </div>
+</div>
+
+<script>
+    let currentQuestion = 1;
+    const totalQuestions = 3;
+    const answers = {};
+    const correctAnswers = {
+        1: 0, // JavaScript (первый вариант)
+        2: 1, // Cascading Style Sheets (второй вариант)
+        3: 1  // <a> (второй вариант)
+    };
+
+    function selectOption(element, questionNum) {
+        // Убираем выделение с других опций
+        const container = document.querySelector(`[data-question="${questionNum}"]`);
+        container.querySelectorAll('.option').forEach(opt => opt.classList.remove('selected'));
+        
+        // Выделяем выбранную опцию
+        element.classList.add('selected');
+        
+        // Сохраняем ответ
+        const options = container.querySelectorAll('.option');
+        answers[questionNum] = Array.from(options).indexOf(element);
+        
+        // Активируем кнопку "Далее"
+        document.getElementById('nextBtn').disabled = false;
+    }
+
+    function changeQuestion(direction) {
+        const newQuestion = currentQuestion + direction;
+        
+        if (newQuestion < 1 || newQuestion > totalQuestions + 1) return;
+        
+        if (newQuestion === totalQuestions + 1) {
+            showResult();
+            return;
+        }
+        
+        // Скрываем текущий вопрос
+        document.querySelector(`[data-question="${currentQuestion}"]`).classList.remove('active');
+        
+        // Показываем новый вопрос
+        currentQuestion = newQuestion;
+        document.querySelector(`[data-question="${currentQuestion}"]`).classList.add('active');
+        
+        // Обновляем прогресс
+        updateProgress();
+        
+        // Обновляем кнопки навигации
+        updateNavigation();
+        
+        // Проверяем, есть ли уже ответ на этот вопрос
+        const nextBtn = document.getElementById('nextBtn');
+        if (answers[currentQuestion] !== undefined) {
+            nextBtn.disabled = false;
+            // Восстанавливаем выделение
+            const container = document.querySelector(`[data-question="${currentQuestion}"]`);
+            container.querySelectorAll('.option')[answers[currentQuestion]].classList.add('selected');
+        } else {
+            nextBtn.disabled = true;
+        }
+        
+        // Меняем текст кнопки на последнем вопросе
+        if (currentQuestion === totalQuestions) {
+            nextBtn.textContent = 'Завершить';
+        } else {
+            nextBtn.textContent = 'Далее';
+        }
+    }
+
+    function updateProgress() {
+        const progress = ((currentQuestion - 1) / totalQuestions) * 100;
+        document.getElementById('progressBar').style.width = progress + '%';
+    }
+
+    function updateNavigation() {
+        const prevBtn = document.getElementById('prevBtn');
+        prevBtn.style.visibility = currentQuestion === 1 ? 'hidden' : 'visible';
+    }
+
+    function showResult() {
+        // Скрываем все вопросы и навигацию
+        document.querySelectorAll('.question-container').forEach(q => q.classList.remove('active'));
+        document.getElementById('navigation').style.display = 'none';
+        
+        // Подсчитываем результаты
+        let score = 0;
+        for (let i = 1; i <= totalQuestions; i++) {
+            if (answers[i] === correctAnswers[i]) score++;
+        }
+        
+        document.getElementById('score').textContent = `${score}/${totalQuestions}`;
+        
+        // Показываем результат
+        document.getElementById('result').classList.add('active');
+        document.getElementById('progressBar').style.width = '100%';
+        
+        // Эффект конфетти
+        createConfetti();
+    }
+
+    function createConfetti() {
+        const colors = ['#667eea', '#764ba2', '#11998e', '#38ef7d', '#f093fb', '#f5576c'];
+        for (let i = 0; i < 50; i++) {
+            setTimeout(() => {
+                const confetti = document.createElement('div');
+                confetti.className = 'confetti';
+                confetti.style.left = Math.random() * 100 + 'vw';
+                confetti.style.background = colors[Math.floor(Math.random() * colors.length)];
+                confetti.style.animationDuration = (Math.random() * 2 + 2) + 's';
+                document.body.appendChild(confetti);
+                setTimeout(() => confetti.remove(), 4000);
+            }, i * 50);
+        }
+    }
+
+    function restartQuiz() {
+        currentQuestion = 1;
+        for (let key in answers) delete answers[key];
+        
+        document.getElementById('result').classList.remove('active');
+        document.querySelector(`[data-question="1"]`).classList.add('active');
+        document.getElementById('navigation').style.display = 'flex';
+        
+        document.querySelectorAll('.option').forEach(opt => opt.classList.remove('selected'));
+        document.getElementById('nextBtn').textContent = 'Далее';
+        document.getElementById('nextBtn').disabled = true;
+        
+        updateProgress();
+        updateNavigation();
+    }
+</script>
+
+</body>
+</html>
